@@ -88,7 +88,7 @@ const AIP=()=>{const N=K().ANI;return [
  {name:'토순이',tag:'토순',av:N.rabbit,tight:.4,aggr:.6,bluff:.38,chat:{win:['깡총! 이겼다~','당근 살래!']}}]};
 function pickSeats(){const a=[0,1,2,3,4,5,6,7];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,4)}
 function seatAI(p,ci){const a=AIP()[ci];p.ci=ci;p.ai=a;p.nm=a.name;p.ak='ai'+ci;p.remote=false;setSeatUI(p.i,p.nm,p.ak);Object.assign(p,{tight:a.tight,aggr:a.aggr,bluff:a.bluff})}
-const SEAT=[[50,80],[14,51],[14,23],[86,23],[86,51]],CEN=[50,40];
+const SEAT=[[50,80],[24,50],[24,23],[76,23],[76,50]],CEN=[50,40];
 const toward=(i,f)=>[SEAT[i][0]+(CEN[0]-SEAT[i][0])*f,SEAT[i][1]+(CEN[1]-SEAT[i][1])*f];
 
 let TOUR=null,MP=null,turnI=-1,DL=null,ui=null,P=[],T=TABLES[0],board=[],pot=0,cur=0,minR=0,btn=0,gen=0,inHand=false,meWait=null,handNo=0,stage='';
@@ -100,6 +100,16 @@ const sfx=k=>{try{api().sfx(k)}catch(e){}};
 
 /* ================= 화면 ================= */
 function css(){if($('npcss'))return;const s=document.createElement('style');s.id='npcss';s.textContent=`
+/* 상대 좌석: 이름표 옆으로 카드 가로 배치 + 카드 크게 (가운데 빈 공간 활용) */
+#np .nps:not(.me){flex-direction:row;align-items:center;gap:.6cqw}
+#np #nps3,#np #nps4{flex-direction:row-reverse}
+#np .nps:not(.me) .nprow{margin:0;min-height:8.8cqw;min-width:18cqw;padding:.5cqw .8cqw}
+#np .nps:not(.me) .nphole{min-height:8.4cqw}
+#np .nps:not(.me) .nphole .npc{width:6cqw!important;height:8.4cqw!important;margin:0 -2.2cqw!important}
+#np .nps:not(.me) .nphole .npc:first-child{margin-left:0!important}
+#np .nps:not(.me) .npbmb .npc{width:6cqw;height:8.4cqw;margin-left:-1.6cqw}
+#np .nps:not(.me) .npbox{flex-direction:column;border-radius:2cqw;padding:.5cqw .8cqw;gap:.2cqw;text-align:center}
+#np .nps:not(.me) .npbox img{width:5.2cqw;height:5.2cqw}
 #np .nprow{display:flex;align-items:flex-end;justify-content:center;padding:.5cqw .8cqw .3cqw;border-radius:1.2cqw;background:#0a2a4acc;border:2px solid #5ab0ff55;box-shadow:inset 0 0 1cqw #0008;min-width:15cqw;min-height:7.4cqw;margin-bottom:-.6cqw}
 #np .nps.me .nprow{min-width:34cqw;min-height:13.6cqw;padding:.6cqw 1cqw .4cqw}
 #np .nphole .npc{width:4.8cqw!important;height:6.7cqw!important;margin:0 -1.55cqw!important;transform:none!important}#np .nphole .npc:first-child{margin-left:0!important}
@@ -210,7 +220,7 @@ function build(){css();const L=window.LOVE||{};const her=L.her||'소현';const A
  <div id="nppot"><img alt="" src="${api().U(K().chipSVG(10000))}"><b id="nppv">POT 0</b></div>
  <div id="npboard"><div class="slot bomb"><i>폭탄 카드</i></div></div>
  ${[0,1,2,3,4].map(i=>`<div class="nps ${i?'':'me'}" id="nps${i}" style="left:${SEAT[i][0]}%;top:${SEAT[i][1]}%"><div class="nprow"><div class="nphole"></div><div class="npbmb"></div></div><div class="npbox"><img alt="" src="${api().U(i?AIP()[i-1].av:AV('#ffe4d0','#4a2a1a','#ff6ab0','girl'))}"><div><b>${i?AIP()[i-1].name:her}</b><span class="npstk">0</span></div></div><div class="npact"></div><div class="npsd"></div></div>
- <div class="npbet" id="npb${i}" style="left:${[63,toward(1,.4)[0],25,75,toward(4,.4)[0]][i]}%;top:${[64,toward(1,.4)[1],37,37,toward(4,.4)[1]][i]}%"></div>`).join('')}
+ <div class="npbet" id="npb${i}" style="left:${[63,22,30,70,78][i]}%;top:${[64,65,37,37,65][i]}%"></div>`).join('')}
  <div class="npdb" id="npdb">D</div>
  <div id="npinfo"><small>내 족보</small><b id="nprank">-</b><span id="npdraw"></span><div class="npprob" id="npprob"></div><div class="npeq"><i id="npeqb"></i></div><em id="npeqt"><span>승률</span><span>-</span></em></div>
  <div id="npctl" class="off kb"><button class="f" id="npf">다이</button><button class="k" data-k="check">체크</button><button class="b" data-k="bbing">삥</button><button class="h" data-k="half">하프</button><button class="q" data-k="full">풀</button><button class="c" id="npc" data-k="call">콜</button></div><div id="nppick">버릴 카드 1장을 골라요!</div>
